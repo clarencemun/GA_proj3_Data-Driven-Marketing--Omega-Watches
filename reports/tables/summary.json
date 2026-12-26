@@ -1,0 +1,16 @@
+{
+  "window_start": 2021,
+  "posts_clean": {
+    "cartier": 11859,
+    "omega": 22214
+  },
+  "posts_in_window": {
+    "cartier": 5824,
+    "omega": 19334
+  },
+  "authors_in_window": {
+    "cartier": 1513,
+    "omega": 3153
+  },
+  "threads": 4470
+}

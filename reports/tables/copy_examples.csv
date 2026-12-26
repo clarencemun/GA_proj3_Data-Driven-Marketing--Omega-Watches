@@ -1,0 +1,9 @@
+copy,known_words,lean_z,verdict,aspects
+Omega - exact time for life,2/2,-1.24,"Shared vocabulary: neither community uses these words clearly more. Based on only 2 known words, so treat it as a hint.",
+Cartier - the art of being unique,2/2,-1.18,"Shared vocabulary: neither community uses these words clearly more. Based on only 2 known words, so treat it as a hint.",
+"Built for the deep, serviced for a lifetime",3/4,4.29,Uses language Omega owners use more than Cartier owners.,Service & repair
+A bracelet that fits like it was made for your wrist,3/3,0.04,Shared vocabulary: neither community uses these words clearly more.,"Bracelet & strap, Size & fit"
+"Timeless gold, in a size made for you",3/3,-10.86,Uses language Cartier owners use more than Omega owners.,Size & fit
+Precision at every depth,2/2,1.1,"Shared vocabulary: neither community uses these words clearly more. Based on only 2 known words, so treat it as a hint.",
+Just do it,0/0,,No content words to check (only stopwords or product names).,
+I love pizza,1/2,3.8,Too little to judge: owners use only 1 of 2 content words.,

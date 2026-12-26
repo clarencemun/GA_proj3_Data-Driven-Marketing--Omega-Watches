@@ -1,100 +1,173 @@
-# ![](https://ga-dash.s3.amazonaws.com/production/assets/logo-9f88ae6c9c3871690e33280fcf557f33.png) Project 3: Web APIs & NLP
+# What do Omega and Cartier owners actually talk about?
 
-# Group 02: 
-## Marketing With Data: Employing NLP (Natural Language Processing) to reduce subjectivity in ad creation and evaluation
+Voice-of-customer analysis of about 25,000 watch-forum posts, built to answer a
+marketing question: **which themes should Omega's copy lean into, and which
+belong to Cartier?**
 
-![App screenshot](screenshot.jpg)
+![Copy check app](reports/figures/app.png)
 
-### Brief background
+> This is a 2026 rebuild of a 2024 General Assembly Data Science Immersive group
+> project. The original notebooks, slides and README are kept in
+> [`archive/original_2024/`](archive/original_2024/). [What changed and why](#what-changed-from-the-2024-version)
+> is at the end.
 
-OMEGA started out in 1848 as a watch workshop and quickly developed into a global watch brand in the 1900s with the start of an olympic legacy, being the sponsor to its sporting events.
+## Background
 
-The Morgan Stanley's Top 20 Swiss Watch Company Ranking measures the competition within the watch industry annually, in terms of market share, unit sales and revenue, of which OMEGA has historically ranked 2nd. [(Professional Watches, 2024)](https://professionalwatches.com/morgan-stanleys-top-20-swiss-watch-company-ranking-for-2024/)
+Omega held second place in Morgan Stanley's annual Swiss watch ranking for
+years, until Cartier overtook it in 2020. This project uses what owners write
+on [WatchUSeek](https://www.watchuseek.com)'s Omega and Cartier boards to
+describe how the two communities differ, so that copywriting decisions can
+start from evidence about customer language rather than opinion.
 
-In 2020, Cartier overtook OMEGA's unchallenged #2 spot and since then consistently ranked 2nd up till 2023. 
-![An example image](./images/Swiss_Watch_Ranking.png)
+## Findings
 
-Google Search Trends also reflect the popularity of Cartier catching up and overtaking OMEGA between 2018 to 2022. [(Google Search Trends, 2024)](https://trends.google.com/trends/explore?date=2018-01-01%202023-12-31&q=cartier%20watch,omega%20watch&hl=en)
-![An example image](./images/Google_Search_Trends.png)
+All comparisons use posts from 2021 onwards (19,334 Omega, 5,824 Cartier, from
+3,153 and 1,513 authors), with brand and model names removed.
 
-To reclaim their position, OMEGA seeks to pivot their strategy and employ more measured, data-driven methods in organisational decision making.
+**1. Omega owners talk about wearing and maintaining a tool; Cartier owners talk about choosing an object.**
+Omega posts over-index on `service` (6.3% of posts vs 2.9%), `clasp`, `rubber`
+straps, `bracelet`, `ceramic` and `titanium`. Cartier posts over-index on
+sizing (`large` 9.6% vs 0.9%, `medium`, `size`), precious metal (`gold` 6.5% vs
+1.3%), `quartz` and gifting (`wife`).
 
-### Problem Statement
+![Distinctive vocabulary](reports/figures/distinctive_terms.png)
 
-Branding and advertising are facets of the business that has had much trouble employing data-driven methods, especially when it comes to creating and evaluating the effectiveness of text-based communications. 
+**2. Authenticity is a Cartier conversation, and an anxious one.** 11% of
+Cartier posts discuss fakes and authentication against 3% of Omega posts, and
+it is the only aspect with negative average sentiment. Trust in provenance is a
+theme Omega does not have to fight for.
 
-To date, there are no means to measure with confidence how effective a text copy will be before publishing, and predicted effectiveness is purely based on subjective opinion.
+**3. Service is where both brands are weakest.** It comes up in 16% of posts
+for each brand and has the lowest sentiment of the everyday aspects. Omega
+owners raise it more in their vocabulary, so after-sales is a credible message
+only if the experience backs it up.
 
-How might we leverage natural language processing to inform our marketing decisions with confidence and objectivity, especially on copy that goes to brand taglines and marketing slogans?
+![Aspect sentiment](reports/figures/aspect_sentiment.png)
 
-### Dataset
+**4. The frame of reference differs.** Omega owners compare against Tudor and
+Seiko; Cartier owners against the JLC Reverso. Two models carry each forum:
+Seamaster (13% of posts) and Speedmaster (11%) for Omega, Santos (18%) and
+Tank (15%) for Cartier.
 
-To represent the customer's voice, we scraped 14,000 posts from each subforum (OMEGA and Cartier) of a watch enthusiast forum www.watchuseek.com.
+![Themes](reports/figures/topic_prevalence.png)
 
-Within each post, the features collected and engineered are as below:
-|Feature|Type|Dataset|Description|
+**5. The two communities are less different than a classifier first suggests.**
+A brand classifier scores 85% balanced accuracy, but most of that is product
+names. With those hidden and both brands limited to the same years it is 73%.
+The gap between the groups is real but moderate, and it lives mostly in long
+posts.
+
+![Classifier ablation](reports/figures/classifier_ablation.png)
+
+### What this means for copy
+
+- Omega's own ground is **engineering you live with**: bracelets, clasps,
+  materials, water, daily wear. Owners already use this vocabulary.
+- **Elegance, gold and sizing language is Cartier's**. Copy in that register
+  borrows a competitor's voice.
+- Short brand taglines sit in vocabulary both groups share. The published
+  slogans tested here ("exact time for life", "the art of being unique") lean
+  neither way, so tagline choice cannot be settled by this data.
+
+## Copy check: what it does and does not do
+
+`streamlit run app/streamlit_app.py` opens an explorer with a copy checker. For
+a draft line it reports how many of its words owners use, whether those words
+lean Omega or Cartier, and which product aspects and themes it touches.
+
+| Draft | Known words | Lean (z) | Reading |
 |---|---|---|---|
-|author|object|df_clean_full.csv|Forum username of the author of each post|
-|body|object|df_clean_full.csv|Text written within each post|
-|date|datetime|df_clean_full.csv|Date of each post in yyyy-mm-dd|
-|like|boolean|df_clean_full.csv|True=the post was liked by another user|
-|sentiment|boolean|df_clean_full.csv|Sentiment score of post|
+| Built for the deep, serviced for a lifetime | 3/4 | +4.3 | Omega language |
+| Timeless gold, in a size made for you | 3/3 | -10.9 | Cartier language |
+| A bracelet that fits like it was made for your wrist | 3/3 | 0.0 | shared |
+| Precision at every depth | 2/2 | +1.1 | shared |
+| I love pizza | 1/2 | n/a | too little to judge |
 
-### Modelling
-We compared across 2 transformers and 3 classification models as seen in the table below. 
+It is an alignment check. The data contains no sales, clicks or recall, so
+**nothing here predicts whether an ad will work**, and the tool says so when a
+line has too few known words to judge.
 
-|Transformer|Classification Model|Train Score|Test Score|Sensitivity|
-|---|---|---|---|---|
-|Count Vectorisation|Naive Bayes|0.8642|0.8357|0.8622|
-|Count Vectorisation|Logistic Regression|0.9129|0.8266|0.8444|
-|Count Vectorisation|Random Forest|0.7938|0.7795|0.9468|
-|TF-IDF Vectorisation|Naive Bayes|0.8778|0.8315|0.8364|
-|TF-IDF Vectorisation|Logistic Regression|0.8876|0.8332|0.8844|
-|TF-IDF Vectorisation|Random Forest|0.7893|0.7781|0.9733|
+## Method
 
-Optimising for processing time, sensitivity and model fit, we chose to use Count Vectorisation as our transformer and Naive Bayes as our classification model. After hypertuning, the results are as below.
+| Step | Module | Approach |
+|---|---|---|
+| Cleaning | `clean.py` | Strip quoted replies, signatures and links; drop duplicates and posts under 3 content words; infer thread blocks from post order |
+| Distinctive words | `distinctive.py` | Weighted log-odds with an informative Dirichlet prior (Monroe et al. 2008), counted per post, each term used by 15+ authors |
+| Themes | `topics.py` | NMF on TF-IDF, 12 topics, fitted on a brand-balanced sample |
+| Aspect sentiment | `sentiment.py` | Keyword-matched sentences scored with VADER; intervals from resampling threads |
+| Separability | `classify.py` | TF-IDF + logistic regression, 5-fold CV grouped by thread, shortcuts removed one at a time |
+| Copy check | `copyscore.py` | Looks draft words up in the distinctive-word table and topic model |
 
-|Transformer|Classification Model|Train Score|Test Score|Sensitivity|Processing Time|
-|---|---|---|---|---|---|
-|Count Vectorisation|Naive Bayes|0.8790|0.8349|0.8571|2.44s|
-|Count Vectorisation (Tuned)|Naive Bayes (Tuned)|0.8642|0.8357|0.8622|2.16s|
+## Limitations
 
-Specifically, we chose sensitivity as our measure of success as our focus is on predicting OMEGA correctly, less on Cartier. In addition, we want to ensure that an OMEGA comment will not be wrongly classified as Cartier.
+- **One enthusiast forum.** Members are not a sample of buyers, and Omega's
+  board has "what are you wearing this week" threads that inflate words like
+  `week` and `weekend`.
+- **Uneven coverage.** 2023 supplies most Omega posts; the scrape took recent
+  threads first. The 2021+ window reduces this but does not remove it.
+- **Lexicon sentiment.** VADER scores words such as "fake" as negative in any
+  context, which lowers the Authenticity aspect by construction. Read the
+  frequency gap as the firmer finding.
+- **Approximate threads.** The 2024 scrape saved no thread id, so threads are
+  inferred from date order and neighbouring threads can merge.
+- **Hand-built vocabularies.** The model-name mask and aspect keywords in
+  `lexicon.py` are curated and incomplete; some sizing words (`large`,
+  `medium`) are also Cartier size names.
+- **Themes are bag-of-words.** A large general "ownership" topic absorbs about
+  a third of posts.
 
-### Conclusion
-After removing common words and noise, our analysis shows that:
-1. 1-gram: Both brands' customers share similar sentiments, with slight differences wherein OMEGA customers highlight intricacies of aesthetics while Cartier customers comment more on the overall look, model names for Cartier are more often mentioned.
+## Run it
 
-2. 2-gram: Cartier customers evidently discuss and mention the popular models more, with 8 out of 10 top phrases referring to model names. OMEGA on the other hand have 4 out of 10 mentions of model names in the most mentioned words, while the other phrases continue to discuss other facets of the watch such as the link or strap
+```bash
+pip install -r requirements.txt
+```
 
-3. 3-gram: OMEGA customers continue to show more interest in other facets of the watch such as the bracelet and rubber strap. Interestingly, OMEGA service center appeared as top 3 phrases, mostly commending their service. All of 10 top phrases in Cartier are mentions of model names.
+```bash
+cd src && python -m brandvoice.pipeline
+```
 
-### Recommendations
-The model is a proof-of-concept that text effectiveness can be measured, especially when working on high stake advertising or brand campaigns. The model provides multi-fold benefits to organisations that are looking for a way to objectively evaluate if their text-based communications will resonate with their audience in the following aspects:
+```bash
+streamlit run app/streamlit_app.py
+```
 
-* Objectivity: Measure how well an ad copy will resonate with your audience
-* Direction: Amplify and solidify use of words that are shared languages with customer 
-* Confidence: Additional layer of validation to give confidence in publishing an ad
-* Timeliness: Reduces time taken to assess and evaluate effectiveness of copy
-* Source of Truth: Shared source of truth between client and agency 
+```bash
+pytest
+```
 
-### Limitations and Future Enhancements
+The pipeline takes about 30 seconds and rewrites `reports/tables/` and
+`reports/figures/`. The app builds its inputs on first launch if they are
+missing.
 
-1. **Limitation**: This classifier only takes into account text from customers between OMEGA and Cartier. While our main competitor is Cartier, we should also take into account other watch brands.
+## Repository
 
-    **Recommendation**: For the future, we will include forum posts from the top 5 watch brands to create a multi-classification model that provides a more robust view of the industry.
+```
+data/raw/            scraped posts (authors pseudonymised)
+src/brandvoice/      analysis package
+app/                 Streamlit explorer and copy check
+scripts/             forum scraper
+reports/             generated tables and figures
+tests/               unit tests
+archive/original_2024/   the bootcamp submission, unchanged
+```
 
-2. **Limitation**: The model only takes words that were used in comments, however does not take into account words with similar meanings e.g. precision vs accuracy.
+`scripts/scrape_watchuseek.py` is a rewrite of the original scraping notebooks
+that also saves thread ids. It has not been run against the live site, whose
+markup may have changed since 2024.
 
-    **Recommendation**: We can explore other transformer libraries such as BERT that is more robust in semantics, contextual meanings and relationship between similar words.
+## What changed from the 2024 version
 
-3. **Limitation**: The current model does not take into account sentiment scores, which could help to identify feedback for future campaigns.
+The original trained a Naive Bayes model to tell Omega posts from Cartier
+posts and presented its probability as a measure of how well ad copy would
+resonate. Revisiting it showed that claim did not hold:
 
-    **Recommendation**: A quick addition to the model could show sentiment comparisons between top 5 watch brands.
-
-4. **Limitation**: In its purest form, this model could become a clutch that restricts creativity. Brands and customers also evolve to speak in a way that is never before done.
-
-    **Recommendation**: The typical process taken to develop a creative ad, slogan and tagline should still be common practice as it’s designed with much intention. The model serves only as a layer of validation.
-
-
-
+| Problem in the original | Fix |
+|---|---|
+| The classifier's score was read as ad effectiveness, with no outcome data | Reframed as a description of customer language; the copy tool reports alignment only |
+| The model mostly learned product names and reference numbers | Brand and model names masked before any comparison |
+| Random train/test split with quoted replies and duplicates on both sides | Quotes stripped, duplicates dropped, cross-validation grouped by thread |
+| Omega posts mostly from 2023, Cartier from 2012-2023 | Comparison restricted to 2021 onwards |
+| "Tuning" gain of 0.08 points judged on the test set | Reported with cross-validation and fold spread |
+| Raw frequency charts dominated by words both groups use | Weighted log-odds ranks words by reliable difference |
+| `like` field always written to the first row by a scraper bug | Field removed; scraper rewritten |
+| Usernames committed with every post | Authors replaced by salted hashes |
+| README described files and columns that were not in the repo; no requirements file; app missing | Rewritten README, `requirements.txt`, app and tests included |
